@@ -47,8 +47,7 @@ Targets are `scale_` and `frame_` times `debug`, `release`, `release_log` and `s
 The dependencies are no longer submodules. `Kvasir_SDK`, `chip_atsame51` and `kvasir_devices`
 are sibling checkouts by default, `$KVASIR_ROOT` / `$CHIP_ROOT` / `$KVASIR_DEVICES_ROOT` (or
 `just chip_root=... build`) point somewhere else, and with none of them `CMakeLists.txt` clones
-all three with FetchContent. `chip_atsame51` has no public remote yet, so that last path does not
-work until it has one. aglio comes in through the SDK's uc_log; recreated_goon is gone, because
+all three with FetchContent. aglio comes in through the SDK's uc_log; recreated_goon is gone, because
 aglio reflects an aggregate by itself and nothing generates type descriptors any more.
 
 ## Flash layout
@@ -151,3 +150,7 @@ register values and the frame sizes; the sizes were also measured with aglio on 
 interrupt tables of `chip_atsame51` were checked against the data sheet, the register values
 of the AD7124 against the old driver, the watchdog against the data sheet's chapter 20, and
 that is all.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
