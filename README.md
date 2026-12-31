@@ -22,6 +22,8 @@ and is written with a debug probe.
 
 ## Hardware
 
+The boards: [smart_hive_hw](https://github.com/dominicpoeschko/smart_hive_hw) (KiCad).
+
 Common to both boards: 8 MHz crystal on XOSC0, FDPLL0 to 120 MHz; CAN0 on PA24/PA25, clocked
 from the crystal; LED on PB01; RTT logging over SWD.
 
