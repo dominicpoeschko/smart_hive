@@ -1,0 +1,45 @@
+name: CI
+
+# Both firmwares (scale and frame) in all four variants, warning-free, and clang-tidy over them.
+# The kvasirio/atsame51 image brings the Kvasir SDK, the chip package and kvasir_devices (their masters), so a lone
+# checkout of this repository is all it needs. No board: what a firmware does on one is not tested here.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    container:
+      image: docker.io/kvasirio/atsame51:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Configure git safe directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      # One job a core: Ninja's own default is two more, and a runner has run out of memory with it
+      - name: Configure
+        run: >
+          env CC=clang CXX=clang++ cmake -S . -B docker_build -G Ninja -DUSE_FORCE_FETCH=ON
+          -DCMAKE_JOB_POOLS="cores=$(nproc)" -DCMAKE_JOB_POOL_COMPILE=cores -DCMAKE_JOB_POOL_LINK=cores
+
+      # fw.py (the image's Kvasir_SDK): a warning fails the step
+      - name: Build firmware
+        timeout-minutes: 60
+        run: python3 -B /opt/kvasir/tools/fw.py build-all --tree docker_build --ok "the firmware built warning-free"
+
+      # clang-tidy over the tree just built (the image's Kvasir_SDK, the same SDK the firmware was built with): this
+      # repository's findings fail, the libraries' are counted as foreign
+      - name: clang-tidy
+        uses: kvasir-io/Kvasir_SDK/.github/actions/tidy@master
+        timeout-minutes: 30
+        with:
+          trees: docker_build
+          sdk: /opt/kvasir
